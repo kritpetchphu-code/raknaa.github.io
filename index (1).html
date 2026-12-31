@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Happy New Year 2027</title>
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@500;700&family=Mali:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{min-height:100vh;min-height:100dvh;display:grid;place-items:center;overflow:hidden;background:#8b0306 radial-gradient(#fff2 1px,transparent 1.5px) 0 0/23px 29px;color:#8a1c22;font-family:'Dancing Script','Mali',cursive}
+.stage{position:relative;width:min(88vw,380px);height:250px;margin-top:140px;transition:margin .9s .9s}
+.back,.front,.flap{position:absolute;inset:0}
+.back{background:#cfc4b4;box-shadow:0 24px 40px #0007}
+.front{z-index:3;background:#f4efe2;clip-path:polygon(0 0,50% 56%,100% 0,100% 100%,0 100%);filter:brightness(.97)}
+.flap{z-index:4;height:58%;background:#e9e0cf;clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:top;transition:transform .7s .5s,z-index 0s .9s}
+.rib{position:absolute;z-index:5;background:linear-gradient(90deg,#b8321a,#e85a30,#b8321a);transition:transform .6s .3s,opacity .6s .3s}
+.v{left:calc(50% - 13px);top:0;width:26px;height:100%}
+.h{top:calc(56% - 13px);left:0;height:26px;width:100%;background:#d9421f}
+.seal{position:absolute;z-index:6;left:50%;top:56%;width:84px;height:84px;translate:-50% -50%}
+.seal i{position:absolute;inset:0;display:grid;place-items:center;border-radius:46% 54% 50% 50%/52% 48% 52% 48%;background:radial-gradient(circle at 35% 30%,#d9452f,#9c1410 60%,#6d0705);box-shadow:inset 0 0 0 8px #0002,0 4px 8px #0006;color:#ffd9a0;font:700 1.6rem 'Dancing Script',cursive;clip-path:polygon(0 0,56% 0,44% 35%,58% 62%,46% 100%,0 100%);transition:transform .6s,opacity .4s .2s}
+.seal i+i{clip-path:polygon(56% 0,100% 0,100% 100%,46% 100%,58% 62%,44% 35%)}
+.open .seal i{transform:translate(-45px,30px) rotate(-35deg);opacity:0}
+.open .seal i+i{transform:translate(45px,30px) rotate(35deg)}
+#open{position:absolute;inset:0;z-index:7;background:none;border:0;cursor:pointer}
+#open:focus-visible{outline:3px solid #fff;outline-offset:8px}
+.tap{position:absolute;top:calc(100% + 24px);width:100%;text-align:center;color:#fff;font-size:1.5rem}
+.letter{position:absolute;z-index:2;left:5%;width:90%;bottom:8px;height:220px;padding:20px;display:flex;flex-direction:column;justify-content:center;text-align:center;background:#fffaf0 repeating-linear-gradient(transparent 0 29px,#dcc9b8 29px 30px);transition:height .9s 1.2s,transform .9s 1.2s cubic-bezier(.2,1.3,.5,1),z-index 0s 1.4s;overflow:hidden;visibility:hidden}
+h1{font-size:2.5rem;line-height:1.1}
+.year{font-size:4.5rem;font-weight:700;line-height:1.1}
+.letter p{font-size:1.25rem;line-height:30px}
+.open .rib{transform:scale(1.6) rotate(20deg);opacity:0;pointer-events:none}
+.open .flap{transform:rotateX(180deg);z-index:1}
+.open .letter{visibility:visible;z-index:6;height:420px;transform:translateY(-40px)}
+.open{margin-top:230px}
+.open .tap,.open #open{display:none}
+canvas{position:fixed;inset:0;pointer-events:none;z-index:10}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="stage" id="s">
+  <div class="back"></div>
+  <article class="letter" aria-live="polite">
+    <div>1 January</div>
+    <h1>Happy New Year</h1>
+    <div class="year">2027</div>
+    <p>ขอให้ปีนี้เทอมีความสุขมักๆ ขอให้สมหวังในทุกๆเรื่องที่เทอต้องการ มีอารายม่ายสบายใจกะมาหาเค้าด้ายเค้าม่ายหายปายหนายหรอกกก แย้วกะขอให้เทอเป็นของขวัญให้เค้าในปีนี้และปีต่อๆปายเลยน้าาาา💝</p>
+  </article>
+  <div class="front"></div>
+  <div class="flap"></div>
+  <div class="rib v"></div><div class="rib h"></div>
+  <div class="seal" aria-hidden="true"><i>2027</i><i>2027</i></div>
+  <button id="open" aria-label="Open envelope"></button>
+  <div class="tap">Tap to open</div>
+</div>
+<canvas id="c"></canvas>
+<script>
+const s=document.getElementById('s'),c=document.getElementById('c'),x=c.getContext('2d');
+const colors=['#ffd166','#fff','#ff7a59','#f4a6b8','#d4af37'];
+let bits=[];
+function burst(px,py){
+  for(let i=0;i<120;i++){
+    const a=Math.random()*6.28,v=Math.random()*9+2;
+    bits.push({x:px,y:py,dx:Math.cos(a)*v,dy:Math.sin(a)*v-5,r:Math.random()*6,c:colors[i%5],life:160});
+  }
+}
+function draw(){
+  x.clearRect(0,0,c.width,c.height);
+  for(const k of bits)if(k.fw){x.globalAlpha=Math.max(k.life/70,0);x.fillStyle=k.c;x.beginPath();x.arc(k.x,k.y,2.5,0,6.29);x.fill();k.x+=k.dx;k.y+=k.dy;k.dx*=.96;k.dy=k.dy*.96+.04;k.life--}
+  x.globalAlpha=1;
+  bits=bits.filter(b=>b.life-->0);
+  for(const b of bits){
+    if(b.fw)continue;
+    b.dx*=.98;b.dy=b.dy*.98+.18;b.x+=b.dx;b.y+=b.dy;b.r+=.15;
+    x.save();x.translate(b.x,b.y);x.rotate(b.r);x.fillStyle=b.c;x.fillRect(-4,-2,8,5*Math.abs(Math.sin(b.r))+1);x.restore();
+  }
+  requestAnimationFrame(draw);
+}
+const size=()=>{c.width=innerWidth;c.height=innerHeight};
+onresize=size;size();draw();
+function firework(){
+  const px=c.width*(.15+Math.random()*.7),py=c.height*(.08+Math.random()*.3),col=colors[Math.random()*5|0];
+  for(let i=0;i<60;i++){
+    const a=i/60*6.283,v=i%2?4.5:2.8;
+    bits.push({fw:1,x:px,y:py,dx:Math.cos(a)*v,dy:Math.sin(a)*v,c:col,life:70});
+  }
+}
+function party(){
+  for(let n=0;n<6;n++)setTimeout(firework,1800+n*550);
+  setInterval(()=>{if(!document.hidden)firework()},2600);
+  burst(c.width/2,c.height/2);
+  [[.2,.25,500],[.8,.2,1000],[.5,.15,1600]].forEach(([a,b,t])=>setTimeout(()=>burst(c.width*a,c.height*b),t));
+}
+document.getElementById('open').onclick=()=>{
+  s.classList.add('open');
+  if(!matchMedia('(prefers-reduced-motion:reduce)').matches){
+    setTimeout(party,1400);
+    onclick=e=>burst(e.clientX,e.clientY);
+  }
+};
+</script>
+</body>
+</html>
